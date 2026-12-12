@@ -93,7 +93,7 @@ function resolveServerCommand(): { command: string; args: string[] } | undefined
     }
   }
 
-  // 3. Check sibling repository: ../xu/bin/xu
+  // 3. Check sibling repository: ../xu/bin/xu or ../xu/bin/xu-lsp
   const siblingXu = path.resolve(
     __dirname,
     '../../xu/bin',
@@ -101,6 +101,14 @@ function resolveServerCommand(): { command: string; args: string[] } | undefined
   );
   if (fs.existsSync(siblingXu)) {
     return { command: siblingXu, args: ['lsp'] };
+  }
+  const siblingXuLsp = path.resolve(
+    __dirname,
+    '../../xu/bin',
+    process.platform === 'win32' ? 'xu-lsp.exe' : 'xu-lsp'
+  );
+  if (fs.existsSync(siblingXuLsp)) {
+    return { command: siblingXuLsp, args: [] };
   }
 
   // 4. Check system PATH
