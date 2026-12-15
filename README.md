@@ -2,6 +2,8 @@
 
 <p align="center"><img src="images/icon.png" alt="Xu" width="72" height="72"></p>
 
+[English](README.md) · [简体中文](README.zh-CN.md)
+
 Syntax highlighting and optional LSP client support for the **Xu** programming
 language (`.xu`). TextMate grammar and basic editor configuration (comments,
 brackets, auto-closing pairs) work independently of the external Xu compiler.
