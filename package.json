@@ -1,8 +1,8 @@
 {
   "name": "xu-language",
   "displayName": "Xu Language Support",
-  "description": "Language support and LSP integration for the Xu programming language (.xu) — syntax highlighting, diagnostics, hover, definition, completion, formatting, and symbols.",
-  "version": "0.4.0",
+  "description": "Language support and LSP integration for the Xu programming language (.xu) — syntax highlighting, diagnostics, hover, definition, completion, signature help, formatting, symbols, inlay hints, and code actions.",
+  "version": "0.5.0",
   "publisher": "xu-lang",
   "license": "MIT",
   "engines": {
@@ -47,7 +47,7 @@
         "xu.languageServerPath": {
           "type": "string",
           "default": "xu",
-          "description": "Path to the Xu compiler binary; run as `xu lsp` for diagnostics, hover, and definition."
+          "description": "Path to the Xu compiler (`xu`, run as `xu lsp`) or `xu-lsp` language server binary."
         }
       }
     },

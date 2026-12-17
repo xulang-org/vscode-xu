@@ -21,6 +21,9 @@
       "include": "#compile_tags"
     },
     {
+      "include": "#attributes"
+    },
+    {
       "include": "#functions"
     },
     {
@@ -40,6 +43,9 @@
     },
     {
       "include": "#phase_c_markers"
+    },
+    {
+      "include": "#contextual_declarations"
     },
     {
       "include": "#modifiers"
@@ -148,19 +154,26 @@
       "patterns": [
         {
           "name": "constant.character.escape.xu",
-          "match": "\\\\(n|t|r|\\\\|'|\")"
+          "match": "\\\\(n|t|r|\\\\|'|\"|\\$)"
         }
       ]
     },
     "string_interpolation": {
       "patterns": [
         {
-          "name": "constant.character.escape.xu",
-          "match": "\\$\\$"
-        },
-        {
-          "name": "variable.other.interpolated.xu",
-          "match": "\\$[A-Za-z_][A-Za-z0-9_]*"
+          "name": "meta.embedded.expression.xu",
+          "match": "(\\$\\{)([A-Za-z_][A-Za-z0-9_]*)(\\})",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.template-expression.begin.xu"
+            },
+            "2": {
+              "name": "variable.other.interpolated.xu"
+            },
+            "3": {
+              "name": "punctuation.definition.template-expression.end.xu"
+            }
+          }
         }
       ]
     },
@@ -168,11 +181,11 @@
       "patterns": [
         {
           "name": "constant.numeric.integer.hexadecimal.xu",
-          "match": "\\b0[xX][0-9a-fA-F]([0-9a-fA-F_]*[0-9a-fA-F])?\\b"
+          "match": "\\b0[xX][0-9a-fA-F]([0-9a-fA-F_]*[0-9a-fA-F])?(?:u64)?\\b"
         },
         {
           "name": "constant.numeric.integer.binary.xu",
-          "match": "\\b0[bB][01]([01_]*[01])?\\b"
+          "match": "\\b0[bB][01]([01_]*[01])?(?:u64)?\\b"
         },
         {
           "name": "constant.numeric.float.decimal.xu",
@@ -184,7 +197,7 @@
         },
         {
           "name": "constant.numeric.integer.decimal.xu",
-          "match": "\\b\\d([\\d_]*\\d)?\\b"
+          "match": "\\b\\d([\\d_]*\\d)?(?:u64)?\\b"
         }
       ]
     },
@@ -223,7 +236,19 @@
       "patterns": [
         {
           "comment": "Package decl @name — sigil vs name use different scopes so themes can diverge.",
-          "match": "^\\s*(@)([A-Za-z_][A-Za-z0-9_.]*)\\b",
+          "match": "^\\s*(@)([A-Za-z_][A-Za-z0-9_/]*)\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.package.xu"
+            },
+            "2": {
+              "name": "entity.name.package.xu"
+            }
+          }
+        },
+        {
+          "comment": "Quoted external package decl @\"domain/path\"",
+          "match": "^\\s*(@)(\"[^\"]+\")",
           "captures": {
             "1": {
               "name": "punctuation.definition.package.xu"
@@ -235,7 +260,7 @@
         },
         {
           "comment": "Import #path [as alias]",
-          "match": "^\\s*(#)([A-Za-z_][A-Za-z0-9_./]*)(?:\\s+(as)\\s+([A-Za-z_][A-Za-z0-9_]*))?",
+          "match": "^\\s*(#)([A-Za-z_][A-Za-z0-9_./-]*|\"[^\"]+\")(?:\\s+(as)\\s+([A-Za-z_][A-Za-z0-9_]*))?",
           "captures": {
             "1": {
               "name": "punctuation.definition.import.xu"
@@ -253,7 +278,7 @@
         },
         {
           "comment": "Import alias #path",
-          "match": "^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s+(#)([A-Za-z_][A-Za-z0-9_./]*)",
+          "match": "^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s+(#)([A-Za-z_][A-Za-z0-9_./-]*|\"[^\"]+\")",
           "captures": {
             "1": {
               "name": "variable.other.import-alias.xu"
@@ -269,14 +294,26 @@
       ]
     },
     "compile_tags": {
-      "comment": "Compile tags at top of file, e.g. $$freestanding, $$baremetal, $$linux arm64, $$windows",
-      "match": "^\\s*(\\$\\$)\\s*([A-Za-z0-9_]+(?:\\s+[A-Za-z0-9_]+)*)",
+      "comment": "Compile tags at column 0 at top of file, e.g. $freestanding, $baremetal, $linux arm64, $!hosted, $cfg(name)",
+      "match": "^(\\$)\\s*((?:!?(?:linux|macos|darwin|windows|none|freestanding|baremetal|wasm|wasm32|unix|wasi|hosted|arm64|aarch64|x64|amd64|x86_64|loong64|loongarch64|riscv64|thumb|arm32|armv7|arm|riscv32|uefi|xuos|xtensa|cfg\\([A-Za-z_][A-Za-z0-9_]*\\)))(?:\\s+!?(?:linux|macos|darwin|windows|none|freestanding|baremetal|wasm|wasm32|unix|wasi|hosted|arm64|aarch64|x64|amd64|x86_64|loong64|loongarch64|riscv64|thumb|arm32|armv7|arm|riscv32|uefi|xuos|xtensa|cfg\\([A-Za-z_][A-Za-z0-9_]*\\)))*)(?=\\s*(?://|$))",
       "captures": {
         "1": {
           "name": "punctuation.definition.directive.xu"
         },
         "2": {
           "name": "keyword.control.directive.xu"
+        }
+      }
+    },
+    "attributes": {
+      "comment": "Declaration, module, and comptime attributes (@repr, @align, @packed, @export, @no_mangle, @noreturn, @section, @panic_handler, @weak, @naked, @interrupt, @noinline, @used, @obligation, @tap, @arith, @acquire, @release, @prototype, @fields).",
+      "match": "(?<![A-Za-z0-9_])(@)(repr|align|packed|export|no_mangle|noreturn|section|panic_handler|weak|naked|interrupt|noinline|used|obligation|tap|arith|acquire|release|prototype|fields)\\b",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.attribute.xu"
+        },
+        "2": {
+          "name": "entity.other.attribute-name.xu"
         }
       }
     },
@@ -308,17 +345,48 @@
       }
     },
     "phase_c_markers": {
-      "comment": "Phase C mutability markers: `$name` (mutable binding) and `$&` (mutable borrow). Legacy `mut` / `&mut` stay in #modifiers while the compiler still accepts them.",
+      "comment": "Phase C mutability markers: `[$]T` (mutable slice view), `$&` (mutable borrow), `$let` (extern mutable global), and `$name` (mutable binding). Legacy `mut` / `&mut` stay in #modifiers while the compiler still accepts them.",
       "patterns": [
+        {
+          "match": "(?<=\\[)(\\$)(?=\\])",
+          "name": "storage.modifier.xu"
+        },
         {
           "match": "\\$&",
           "name": "storage.modifier.xu"
+        },
+        {
+          "match": "(\\$)(let)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.xu" },
+            "2": { "name": "keyword.control.xu" }
+          }
         },
         {
           "match": "(\\$)([A-Za-z_][A-Za-z0-9_]*)\\b",
           "captures": {
             "1": { "name": "storage.modifier.xu" },
             "2": { "name": "variable.other.mutable.xu" }
+          }
+        }
+      ]
+    },
+    "contextual_declarations": {
+      "comment": "Contextual declaration keywords (`union` and `static`) at declaration start.",
+      "patterns": [
+        {
+          "match": "^\\s*(?:(pub)\\s+)?(union)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": { "name": "storage.modifier.xu" },
+            "2": { "name": "storage.type.xu" },
+            "3": { "name": "entity.name.type.xu" }
+          }
+        },
+        {
+          "match": "^\\s*(?:(pub)\\s+)?(static)\\b(?=\\s+\\$?[A-Za-z_])",
+          "captures": {
+            "1": { "name": "storage.modifier.xu" },
+            "2": { "name": "storage.modifier.xu" }
           }
         }
       ]
@@ -336,15 +404,15 @@
       "name": "keyword.other.xu"
     },
     "declaration_keywords": {
-      "match": "\\b(struct|enum|chan|map|any)\\b",
+      "match": "\\b(struct|enum|chan|map|any|temp)\\b",
       "name": "storage.type.xu"
     },
     "primitive_types": {
-      "match": "\\b(int|bool|string|f64|f32|i32|u32|i16|u16|i8|u8|u64|byte|c_ptr|c_char|c_schar|c_short|c_ushort|c_long|c_ulong|c_longlong|c_ulonglong|c_size|c_ssize|c_bool|c_float|c_double)\\b",
+      "match": "\\b(int|bool|string|f64|f32|i64|i32|u32|i16|u16|i8|u8|u64|isize|usize|byte|c_ptr|c_char|c_schar|c_uchar|c_short|c_ushort|c_int|c_uint|c_long|c_ulong|c_longlong|c_ulonglong|c_size|c_ssize|c_bool|c_float|c_double)\\b",
       "name": "storage.type.primitive.xu"
     },
     "builtin_functions": {
-      "match": "\\b(println|eprintln|str|string_from_byte|string_from_bytes|parse_int|parse_float|starts_with|volatile_store|volatile_store8|volatile_load|volatile_load8|volatile_read|volatile_write|raise_irq|atomic_load|atomic_store|atomic_add|atomic_cas|read_file|read_dir|write_file|args|now_ns|wall_time_ns|sleep_ns|assert|close|pid|ppid|uid|gid|euid|egid|pagesize|host_name|cwd|env_get|env_list|tmp_dir|os_system|os_exec|sys_random_fill|sys_wait_cancel|rom_call6|rom_callback|c_call6)\\b",
+      "match": "(?<!\\.)\\b(println|eprintln|str|string_from_byte|string_from_bytes|make_ints|make_bytes|make_f32s|make_f64s|make_string|parse_int|parse_float|starts_with|count_byte|find_byte|split_byte|join_strings|sizeof|alignof|offsetof|field_count|field_offset|field_size|field_align|field_name|field_type|field_is_pub|static_assert|volatile_store|volatile_store8|volatile_load|volatile_load8|volatile_read|volatile_write|raise_irq|atomic_load|atomic_store|atomic_add|atomic_cas|read_file|read_dir|write_file|args|now_ns|wall_time_ns|sleep_ns|xu_target_os|xu_target_arch|assert|close|exit|pid|ppid|uid|gid|euid|egid|pagesize|host_name|cwd|env_get|env_list|tmp_dir|os_system|os_exec|sys_random_fill|sys_wait_cancel|rom_call6|rom_callback|c_call6|c_callback|c_callback_free|simd_sad_u8|simd_ssd_u8|simd_dot_f32|simd_sum_sq_f32|simd_rgb24_to_rgba32|simd_rgba32_to_rgb24|simd_u8_to_f32_norm|simd_lut_u8)\\b(?=\\s*\\()",
       "name": "support.function.builtin.xu"
     },
     "boolean_constants": {
@@ -425,7 +493,7 @@
         },
         {
           "name": "keyword.operator.xu",
-          "match": "\\.\\.\\.|\\.\\.|&&|\\|\\||[+*/%<>!&|^?-]"
+          "match": "\\.\\.\\.|\\.\\.|<->|&&|\\|\\||[+*/%<>!&|^?~-]"
         },
         {
           "comment": "Glued type/generic markers mid-line (not line-top @pkg / #import).",
