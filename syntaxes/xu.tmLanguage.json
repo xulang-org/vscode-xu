@@ -21,6 +21,9 @@
       "include": "#compile_tags"
     },
     {
+      "include": "#comptime_queries"
+    },
+    {
       "include": "#attributes"
     },
     {
@@ -205,7 +208,7 @@
       "patterns": [
         {
           "name": "meta.function.xu",
-          "match": "\\b(?:(unsafe)\\s+)?(fn)\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_][A-Za-z0-9_]*)(?:#[A-Za-z_][A-Za-z0-9_]*(?::\\s*[A-Za-z_][A-Za-z0-9_]*)?)?\\s*(?=\\()",
+          "match": "\\b(?:(unsafe)\\s+)?(fn)\\s+(?:\\([^)]*\\)\\s*)?([A-Za-z_][A-Za-z0-9_]*)\\s*(?=(?:#(?:const\\s+)?[A-Za-z_][A-Za-z0-9_]*(?:\\s*:\\s*[A-Za-z_][A-Za-z0-9_]*)?(?:\\s*,\\s*(?:const\\s+)?[A-Za-z_][A-Za-z0-9_]*(?:\\s*:\\s*[A-Za-z_][A-Za-z0-9_]*)?)*)?\\s*\\()",
           "captures": {
             "1": {
               "name": "keyword.control.xu"
@@ -305,9 +308,36 @@
         }
       }
     },
+    "comptime_queries": {
+      "comment": "Compile-time target queries (@target_os, @target_arch, @target_profile, @target_chip, @target_bits, @target_vector_bits, @has_feature(...), @has_cfg(...)).",
+      "patterns": [
+        {
+          "match": "(?<![A-Za-z0-9_])(@)(has_feature|has_cfg)\\b(?=\\s*\\()",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.attribute.xu"
+            },
+            "2": {
+              "name": "support.function.builtin.xu"
+            }
+          }
+        },
+        {
+          "match": "(?<![A-Za-z0-9_])(@)(target_os|target_arch|target_profile|target_chip|target_bits|target_vector_bits)\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.attribute.xu"
+            },
+            "2": {
+              "name": "support.constant.comptime.xu"
+            }
+          }
+        }
+      ]
+    },
     "attributes": {
-      "comment": "Declaration, module, and comptime attributes (@repr, @align, @packed, @export, @no_mangle, @noreturn, @section, @panic_handler, @weak, @naked, @interrupt, @noinline, @used, @obligation, @tap, @arith, @acquire, @release, @prototype, @fields).",
-      "match": "(?<![A-Za-z0-9_])(@)(repr|align|packed|export|no_mangle|noreturn|section|panic_handler|weak|naked|interrupt|noinline|used|obligation|tap|arith|acquire|release|prototype|fields)\\b",
+      "comment": "Declaration, module, and comptime attributes (@repr, @align, @packed, @export, @no_mangle, @noreturn, @section, @panic_handler, @weak, @naked, @interrupt, @noinline, @used, @obligation, @tap, @arith, @acquire, @release, @no_send, @no_sync, @layout, @pcc, @grad, @custom_vjp, @kernel, @prototype, @fields).",
+      "match": "(?<![A-Za-z0-9_])(@)(repr|align|packed|export|no_mangle|noreturn|section|panic_handler|weak|naked|interrupt|noinline|used|obligation|tap|arith|acquire|release|no_send|no_sync|layout|pcc|grad|custom_vjp|kernel|prototype|fields)\\b",
       "captures": {
         "1": {
           "name": "punctuation.definition.attribute.xu"
@@ -408,7 +438,7 @@
       "name": "storage.type.xu"
     },
     "primitive_types": {
-      "match": "\\b(int|bool|string|f64|f32|i64|i32|u32|i16|u16|i8|u8|u64|isize|usize|byte|c_ptr|c_char|c_schar|c_uchar|c_short|c_ushort|c_int|c_uint|c_long|c_ulong|c_longlong|c_ulonglong|c_size|c_ssize|c_bool|c_float|c_double)\\b",
+      "match": "\\b(int|bool|string|f64|f32|i64|i32|u32|i16|u16|i8|u8|u64|isize|usize|byte|i32x4|u32x4|f32x4|f64x2|i64x2|u8x16|c_ptr|c_char|c_schar|c_uchar|c_short|c_ushort|c_int|c_uint|c_long|c_ulong|c_longlong|c_ulonglong|c_size|c_ssize|c_bool|c_float|c_double)\\b",
       "name": "storage.type.primitive.xu"
     },
     "builtin_functions": {

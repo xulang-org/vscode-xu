@@ -16,15 +16,16 @@
   - 控制流：`fn if else for in while match xu select as is let unsafe`（以及 `if const` / `for const` / `xu.scope`）
   - 声明：`struct enum union chan map any temp`
   - 修饰符：`pub extern static` · 其他：`const`
-  - 属性：`@repr` `@align` `@packed` `@export` `@no_mangle` `@noreturn` `@section` `@panic_handler` `@weak` `@naked` `@interrupt` `@noinline` `@used` `@obligation` `@tap` `@arith` `@acquire` `@release` `@prototype` `@fields`
+  - 属性：`@repr` `@align` `@packed` `@export` `@no_mangle` `@noreturn` `@section` `@panic_handler` `@weak` `@naked` `@interrupt` `@noinline` `@used` `@obligation` `@tap` `@arith` `@acquire` `@release` `@no_send` `@no_sync` `@layout` `@pcc` `@grad` `@custom_vjp` `@kernel` `@prototype` `@fields`
+  - 编译期目标查询（`0.19.0`）：`@target_os`、`@target_arch`、`@target_profile`、`@target_chip`、`@target_bits`、`@target_vector_bits`、`@has_feature(...)`、`@has_cfg(...)`
   - 原始指针：`*raw T` / `*raw mut T` / `*raw const T`
   - 内联汇编：`asm!("...")` / `asm("...")`
   - 编译标签（第 0 列）：`$freestanding`、`$baremetal`、`$linux`、`$windows`、`$arm64`、`$x64`、取反（`$!hosted`）以及 `$cfg(name)`
   - Phase C 可变性标记：`$name`（可变绑定）、`$&`（可变借用）、`[$]T`（可变非所有权切片视图）、`$let`（extern 可变全局）
   - `mut` 仍保留用于 `*raw mut T` / `*mut T` 及旧版编译器兼容
-  - 原生类型与标量：`int bool string f64 f32 i64 i32 u32 i16 u16 i8 u8 u64 isize usize byte c_ptr` 及 C 类型（`c_char` `c_schar` `c_uchar` `c_short` `c_ushort` `c_int` `c_uint` `c_long` `c_ulong` `c_longlong` `c_ulonglong` `c_size` `c_ssize` `c_bool` `c_float` `c_double`）
+  - 原生类型与标量：`int bool string f64 f32 i64 i32 u32 i16 u16 i8 u8 u64 isize usize byte c_ptr`、SIMD 向量类型（`i32x4` `u32x4` `f32x4` `f64x2` `i64x2` `u8x16`）及 C 类型（`c_char` `c_schar` `c_uchar` `c_short` `c_ushort` `c_int` `c_uint` `c_long` `c_ulong` `c_longlong` `c_ulonglong` `c_size` `c_ssize` `c_bool` `c_float` `c_double`）
   - **非**关键字：`interface` `module` `import` `or` `return` `break` `continue` `Ok` `Err`
-- 函数：`fn name(` / `unsafe fn name(` / `fn (recv T) name(` / 泛型 `fn f#T(`
+- 函数：`fn name(` / `unsafe fn name(` / `fn (recv T) name(` / 泛型 `fn f#T(` / 多参数与 `const` 泛型 `fn make#T, const N: int(`
 - 字符串：双引号 `"..."` 支持 `\n \t \r \\ \' \" \$` 转义与 `${ident}` 插值（孤立 `$` 按字面量处理；`\${ident}` 转义插值）；原始字符串 `` `...` ``（无转义与插值）。单引号不作为语言字符串。
 - 数字：十进制 / 浮点数 / 十六进制（`0x`） / **二进制**（`0b`），支持 `_` 分隔符及可选 `u64` 整数后缀（`0xffu64`、`0b1010u64`、`123u64`）
 - 注释：`//` 与 `/* … */`
@@ -65,8 +66,9 @@ ln -sfn "$PWD" "$HOME/.vscode/extensions/xu-lang.xu-language-$EXTENSION_VERSION"
 
 ## 作用域映射
 
-| `punctuation.definition.attribute.xu` | 属性引导符 `@`（如 `@naked`, `@repr`, `@fields`） |
-| `entity.other.attribute-name.xu` | 属性名（`repr`, `align`, `packed`, `naked`, `prototype` 等） |
+| `punctuation.definition.attribute.xu` | 属性引导符 `@`（如 `@naked`, `@repr`, `@grad`, `@kernel`, `@layout`, `@target_os`） |
+| `entity.other.attribute-name.xu` | 属性名（`repr`, `align`, `packed`, `no_send`, `no_sync`, `layout`, `pcc`, `grad`, `custom_vjp`, `kernel` 等） |
+| `support.constant.comptime.xu` | 编译期目标属性（`@target_os`, `@target_arch`, `@target_profile`, `@target_chip`, `@target_bits`, `@target_vector_bits`） |
 | `punctuation.definition.package.xu` | 行首包声明 `@` |
 | `entity.name.package.xu` | `@` 后包名（如 `xu/lexer` 或 `"domain/path"`） |
 | `punctuation.definition.import.xu` | 行首 `#` |
@@ -83,8 +85,8 @@ ln -sfn "$PWD" "$HOME/.vscode/extensions/xu-lang.xu-language-$EXTENSION_VERSION"
 | `keyword.operator.range.xu` | `a:b` 区间（`for i in a:b`、`xs[lo:hi]`、match `0:13`） |
 | `keyword.operator.channel.xu` | `ch <- x` / `<-ch` |
 | `storage.type.xu` | `struct enum union chan map any temp` |
-| `storage.type.primitive.xu` | `int bool string f64 f32 i64 i32 u32 i16 u16 i8 u8 u64 isize usize byte c_ptr` 等 |
-| `support.function.builtin.xu` | 语言内置函数（含 `sizeof`/`static_assert`/`simd_*`/`atomic_*`/`volatile_*` 等） |
+| `storage.type.primitive.xu` | `int bool string f64 f32 i64 i32 u32 i16 u16 i8 u8 u64 isize usize byte c_ptr`、`i32x4`/`f32x4` 等 |
+| `support.function.builtin.xu` | 语言内置函数（含 `sizeof`/`static_assert`/`@has_feature`/`@has_cfg`/`simd_*`/`atomic_*`/`volatile_*` 等） |
 | `string.quoted.other.raw.xu` | 原始字符串 `` `...` `` |
 
 ## 许可证
