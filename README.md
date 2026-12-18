@@ -25,15 +25,16 @@ brackets, auto-closing pairs) work independently of the external Xu compiler.
   - control: `fn if else for in while match xu select as is let unsafe` (plus `if const` / `for const` / `xu.scope`)
   - declarations: `struct enum union chan map any temp`
   - modifiers: `pub extern static` · other: `const`
-  - Attributes: `@repr` `@align` `@packed` `@export` `@no_mangle` `@noreturn` `@section` `@panic_handler` `@weak` `@naked` `@interrupt` `@noinline` `@used` `@obligation` `@tap` `@arith` `@acquire` `@release` `@prototype` `@fields`
+  - Attributes: `@repr` `@align` `@packed` `@export` `@no_mangle` `@noreturn` `@section` `@panic_handler` `@weak` `@naked` `@interrupt` `@noinline` `@used` `@obligation` `@tap` `@arith` `@acquire` `@release` `@no_send` `@no_sync` `@layout` `@pcc` `@grad` `@custom_vjp` `@kernel` `@prototype` `@fields`
+  - Compile-time queries (`0.19.0`): `@target_os`, `@target_arch`, `@target_profile`, `@target_chip`, `@target_bits`, `@target_vector_bits`, `@has_feature(...)`, `@has_cfg(...)`
   - Raw pointers: `*raw T` / `*raw mut T` / `*raw const T`
   - Inline assembly: `asm!("...")` / `asm("...")`
   - Compile tags (column 0): `$freestanding`, `$baremetal`, `$linux`, `$windows`, `$arm64`, `$x64`, negation (`$!hosted`), and `$cfg(name)`
   - Phase C mutability markers: `$name` (mutable binding), `$&` (mutable borrow), `[$]T` (mutable non-owning slice view), `$let` (extern mutable global)
   - `mut` remains for `*raw mut T` / `*mut T` and legacy compiler compatibility
-  - primitives & scalars: `int bool string f64 f32 i64 i32 u32 i16 u16 i8 u8 u64 isize usize byte c_ptr` & C types (`c_char` `c_schar` `c_uchar` `c_short` `c_ushort` `c_int` `c_uint` `c_long` `c_ulong` `c_longlong` `c_ulonglong` `c_size` `c_ssize` `c_bool` `c_float` `c_double`)
+  - primitives & scalars: `int bool string f64 f32 i64 i32 u32 i16 u16 i8 u8 u64 isize usize byte c_ptr`, SIMD vectors (`i32x4` `u32x4` `f32x4` `f64x2` `i64x2` `u8x16`), & C types (`c_char` `c_schar` `c_uchar` `c_short` `c_ushort` `c_int` `c_uint` `c_long` `c_ulong` `c_longlong` `c_ulonglong` `c_size` `c_ssize` `c_bool` `c_float` `c_double`)
   - **not** keywords: `interface` `module` `import` `or` `return` `break` `continue` `Ok` `Err`
-- Functions: `fn name(` / `unsafe fn name(` / `fn (recv T) name(` / generics `fn f#T(`
+- Functions: `fn name(` / `unsafe fn name(` / `fn (recv T) name(` / generics `fn f#T(` / multi-param & `const` generics `fn make#T, const N: int(`
 - Strings: double-quoted `"..."` with `\n \t \r \\ \' \" \$` escapes and `${ident}` interpolation (bare `$` is literal; `\${ident}` escapes interpolation);
   raw `` `...` `` (no escapes or interpolation). Single quotes are not language strings.
 - Numbers: decimal / float / hex (`0x`) / **binary** (`0b`) with `_` separators and optional `u64` integer suffix (`0xffu64`, `0b1010u64`, `123u64`)
@@ -75,8 +76,9 @@ ln -sfn "$PWD" "$HOME/.vscode/extensions/xu-lang.xu-language-$EXTENSION_VERSION"
 
 ## Scope map
 
-| `punctuation.definition.attribute.xu` | 属性引导符 `@`（如 `@naked`, `@repr`, `@fields`） |
-| `entity.other.attribute-name.xu` | 属性名（`repr`, `align`, `packed`, `naked`, `prototype` 等） |
+| `punctuation.definition.attribute.xu` | 属性引导符 `@`（如 `@naked`, `@repr`, `@grad`, `@kernel`, `@layout`, `@target_os`） |
+| `entity.other.attribute-name.xu` | 属性名（`repr`, `align`, `packed`, `no_send`, `no_sync`, `layout`, `pcc`, `grad`, `custom_vjp`, `kernel` 等） |
+| `support.constant.comptime.xu` | 编译期目标属性（`@target_os`, `@target_arch`, `@target_profile`, `@target_chip`, `@target_bits`, `@target_vector_bits`） |
 | `punctuation.definition.package.xu` | 行首包声明 `@` |
 | `entity.name.package.xu` | `@` 后包名（如 `xu/lexer` 或 `"domain/path"`） |
 | `punctuation.definition.import.xu` | 行首 `#` |
@@ -93,8 +95,8 @@ ln -sfn "$PWD" "$HOME/.vscode/extensions/xu-lang.xu-language-$EXTENSION_VERSION"
 | `keyword.operator.range.xu` | `a:b` 区间（`for i in a:b`、`xs[lo:hi]`、match `0:13`） |
 | `keyword.operator.channel.xu` | `ch <- x` / `<-ch` |
 | `storage.type.xu` | `struct enum union chan map any temp` |
-| `storage.type.primitive.xu` | `int bool string f64 f32 i64 i32 u32 i16 u16 i8 u8 u64 isize usize byte c_ptr` 等 |
-| `support.function.builtin.xu` | language builtins（含 `sizeof`/`static_assert`/`simd_*`/`atomic_*`/`volatile_*` 等） |
+| `storage.type.primitive.xu` | `int bool string f64 f32 i64 i32 u32 i16 u16 i8 u8 u64 isize usize byte c_ptr`、`i32x4`/`f32x4` 等 |
+| `support.function.builtin.xu` | language builtins（含 `sizeof`/`static_assert`/`@has_feature`/`@has_cfg`/`simd_*`/`atomic_*`/`volatile_*` 等） |
 | `string.quoted.other.raw.xu` | raw `` `...` `` |
 
 ## License
