@@ -102,5 +102,5 @@ ln -sfn "$PWD" "$HOME/.vscode/extensions/xu-lang.xu-language-$EXTENSION_VERSION"
 
 ## License
 
-[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (prohibits Anthropic/Claude use, viewing, reading, and inspection). Bundled dependencies retain their own licenses; full license texts and
+[Xu Commercial License 1.0](LICENSE) (free for personal, non-commercial, and evaluation use; commercial, production, and AI/ML training uses require a separate written commercial license — see [xulang.org](https://xulang.org)). Bundled dependencies retain their own licenses; full license texts and
 upstream notices are included in [LICENSE](LICENSE).
